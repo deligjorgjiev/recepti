@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'services/favorites_service.dart';
 import 'screens/category_list_screen.dart';
+import 'screens/favorites_screen.dart';
 
 void main() {
-  runApp(const MealApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => FavoritesService()),
+      ],
+      child: const MealApp(),
+    ),
+  );
 }
 
 class MealApp extends StatelessWidget {
@@ -16,6 +27,9 @@ class MealApp extends StatelessWidget {
         primarySwatch: Colors.teal,
         useMaterial3: true,
       ),
+      routes: {
+        FavoritesScreen.routeName: (_) => const FavoritesScreen(),
+      },
       home: const CategoryListScreen(),
     );
   }

@@ -69,4 +69,24 @@ class ApiService {
       throw Exception('Failed to load random meal');
     }
   }
+
+  static Future<Meal?> fetchMealById(String id) async {
+    final url = Uri.parse('$base/lookup.php?i=${Uri.encodeQueryComponent(id)}');
+    final res = await http.get(url);
+
+    if (res.statusCode == 200) {
+      final data = json.decode(res.body);
+      final List list = data['meals'] ?? [];
+      if (list.isEmpty) return null;
+
+      final jsonMeal = list[0];
+      return Meal(
+        idMeal: jsonMeal['idMeal'] ?? '',
+        strMeal: jsonMeal['strMeal'] ?? '',
+        strMealThumb: jsonMeal['strMealThumb'] ?? '',
+      );
+    } else {
+      throw Exception('Failed to load meal by id $id');
+    }
+  }
 }

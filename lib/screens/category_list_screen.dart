@@ -5,6 +5,7 @@ import '../widgets/category_card.dart';
 import '../widgets/search_field.dart';
 import 'category_meals_screen.dart';
 import 'meal_detail_screen.dart';
+import 'favorites_screen.dart';
 
 class CategoryListScreen extends StatefulWidget {
   const CategoryListScreen({super.key});
@@ -34,8 +35,14 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to load random recipe: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to load random recipe: $e')),
+      );
     }
+  }
+
+  void _openFavorites() {
+    Navigator.of(context).pushNamed(FavoritesScreen.routeName);
   }
 
   @override
@@ -48,7 +55,12 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             icon: const Icon(Icons.shuffle),
             tooltip: 'Рандом рецепт',
             onPressed: _openRandomRecipe,
-          )
+          ),
+          IconButton(
+            icon: const Icon(Icons.favorite),
+            tooltip: 'Омилени рецепти',
+            onPressed: _openFavorites,
+          ),
         ],
       ),
       body: Column(
@@ -66,12 +78,20 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             child: FutureBuilder<List<CategoryModel>>(
               future: _futureCategories,
               builder: (context, snap) {
-                if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-                if (snap.hasError) return Center(child: Text('Error: ${snap.error}'));
+                if (snap.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snap.hasError) {
+                  return Center(child: Text('Error: ${snap.error}'));
+                }
+
                 final categories = snap.data ?? [];
                 final filtered = _query.isEmpty
                     ? categories
-                    : categories.where((c) => c.strCategory.toLowerCase().contains(_query)).toList();
+                    : categories
+                        .where((c) =>
+                            c.strCategory.toLowerCase().contains(_query))
+                        .toList();
 
                 return ListView.builder(
                   itemCount: filtered.length,
@@ -82,7 +102,10 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => CategoryMealsScreen(categoryName: cat.strCategory)),
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                CategoryMealsScreen(categoryName: cat.strCategory),
+                          ),
                         );
                       },
                     );
