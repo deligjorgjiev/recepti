@@ -1,4 +1,6 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:recepti/services/notification_service.dart';
 import '../models/category.dart';
 import '../services/api_service.dart';
 import '../widgets/category_card.dart';
@@ -23,6 +25,16 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   void initState() {
     super.initState();
     _futureCategories = ApiService.fetchCategories();
+
+    FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    ).then((result) {
+      if (result.authorizationStatus == AuthorizationStatus.authorized) {
+        NotificationService.scheduleDailyNotification(10, 0);
+      }
+    });
   }
 
   void _openRandomRecipe() async {
